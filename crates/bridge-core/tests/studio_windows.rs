@@ -1,3 +1,5 @@
+#![cfg(windows)]
+
 use bridge_core::{
     credentials::Secret,
     diagnostics::Diagnostics,
