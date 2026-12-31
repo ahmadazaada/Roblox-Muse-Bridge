@@ -1,58 +1,86 @@
 # Roblox Muse Bridge
 
-Windows desktop bridge for connecting Roblox Studio MCP to Muse via a native Rust gateway and a temporary HTTPS Cloudflare Quick Tunnel. Alpha software for development and testing.
+Connect Muse to a Roblox Studio project on Windows. The desktop app runs a local Model Context Protocol (MCP) gateway and gives Muse a temporary HTTPS address. You copy that address and a token into Muse to connect.
 
-## Install and connect
+**Windows x64 · Alpha 0.3.0-alpha.2 · English and Indonesian**
 
-1. Install the Windows x64 NSIS package (recommended for current-user installation), or use the MSI if suitable for your deployment. WebView2 is required; the installer can download its bootstrapper. The standalone executable requires WebView2 to be installed.
-2. Open Roblox Studio and the intended project, then open Muse Bridge.
-3. Confirm full access for each connection. Token holders can run all discovered tools and modify your game.
-4. Under Authentication settings, select **Automatic** for a fresh session token or **Manual / Persistent** to reuse a token stored in Windows Credential Manager.
-5. Click **Connect**. Cloudflared is prepared automatically; the HTTPS address appears after authenticated MCP verification.
-6. Copy the endpoint to Muse and enter the token in its secure API key field using Bearer authentication. Use Streamable HTTP. Never paste the token into chat.
-7. Click **Disconnect** when finished. The listener, tunnel and owned processes stop. A persistent token remains saved until explicitly rotated or deleted.
+[Build from source](#build-from-source) · [Connect Muse](#connect-muse) · [Troubleshooting](#troubleshooting) · [Security](SECURITY.md)
 
-Quick Tunnel hostnames change at reconnect. Muse may require re-entering the same persistent token because credentials are host-bound. No Cloudflare account or custom domain is required. Local-only mode is available under settings.
-
-## Separate Studio windows
-
-Under Settings, choose **Open new Studio** to launch a verified Studio start page without closing an existing place. Wait for the new window to register, then use list_roblox_studios and explicitly select its studio_id for list_place or open_place. Studio permits one place per instance. The button checks the pinned Studio executable beside StudioMCP. If verification fails after an update, open Studio manually. The new window belongs to the user and stays open after disconnect. With multiple Studio windows, disable automatic viewport recovery before connecting.
-
-## Automatic viewport recovery
-
-Before connecting, enable **Show minimized Studio for screen captures** in Settings. This opt-in setting persists locally. A permitted screen_capture request restores the single matching Studio window, waits about 850 ms after restoration and minimizes it again after the backend replies. A 30-second watchdog limits exposure if the backend stalls. Restoration can interrupt focus. Multiple matching windows cause the capture to fail safely. The delay does not guarantee a rendered frame.
-
-## Tested scope and limitations
-
-- Windows x64 host, native Rust/Tauri/WebView2, no Node.js or Rust required at runtime.
-- Muse MCP 2025-11-25 initialize, tools/list and list_roblox_studios succeeded over HTTPS. The owner reported discovery of 50 tools and successful screenshot use in Full access. Individual tool execution has not been independently verified.
-- Public connections remain open until Disconnect, application exit or loss of connectivity. Quick Tunnel DNS can take nearly 100 seconds. Clean Windows 10/11 VM and multi-hour soak remain pending.
-- StudioMCP is verified against a pinned SHA-256 digest. Studio updates may require a reviewed pin update.
-- Unsigned alpha packages require review of the accompanying checksums and [security guidance](SECURITY.md).
+> **Full access can change your game.** Anyone with the endpoint and token can call the tools Studio exposes, including tools that edit your project or execute code. Use a trusted client and keep the token out of chats, screenshots and issue reports.
 
 ## Build from source
 
-Install the official Rustup MSVC toolchain, Visual Studio Build Tools with Desktop C++ and Windows SDK, Node.js 24 and WebView2. See [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/).
+This repository currently provides source code. To build the Windows app, install [Rust with the MSVC toolchain](https://rustup.rs/), Visual Studio Build Tools with **Desktop development with C++** and a Windows SDK, WebView2 and Node.js 24. See the [Tauri setup guide](https://v2.tauri.app/start/prerequisites/) for details.
 
-```powershell
+Run these commands in PowerShell from the repository root.
+
+~~~powershell
 npm ci --ignore-scripts
 npm run build
+cargo build --locked --release -p roblox-muse-bridge
+~~~
+
+Open the executable in the Cargo release directory (normally **target/release**). The app needs WebView2 at runtime. Rust and Node.js are build dependencies.
+
+To create unsigned NSIS and MSI installers, run the following after the build.
+
+~~~powershell
+npm run bundle:windows -- --bundles nsis,msi
+~~~
+
+## Connect Muse
+
+1. Open Roblox Studio with the project you intend to use. Launch Muse Bridge.
+2. In **Authentication**, choose **Automatic** for a fresh session token or **Manual / Persistent** to reuse a token saved in Windows Credential Manager.
+3. Click **Connect** and review the full-access prompt. The bridge prepares Cloudflared and verifies authenticated MCP access before displaying the HTTPS address. A Quick Tunnel requires no Cloudflare account or domain.
+4. In Muse, configure the connector with the following values.
+
+   | Setting | Value |
+   | --- | --- |
+   | Transport | Streamable HTTP |
+   | Endpoint | Full HTTPS address copied from the bridge |
+   | Authentication | Bearer |
+   | API key | Token copied from the bridge |
+
+5. Start with a read-only check using **list_roblox_studios**. Confirm the intended Studio instance before allowing any edits.
+6. Click **Disconnect** when finished. This stops the tunnel and gateway. A persistent token stays saved until you rotate or delete it.
+
+For a client running on the same computer, choose **Local-only** in Settings to keep the connection on loopback.
+
+## Troubleshooting
+
+| Symptom | What to check |
+| --- | --- |
+| The address takes a while to appear | Quick Tunnel DNS took nearly 100 seconds in testing. Wait for verification to finish. |
+| Muse stops connecting after a reconnect | Copy the new address into Muse. Credentials can be tied to the old hostname, so re-enter the token too. |
+| Studio verification fails after an update | The bridge checks StudioMCP against a pinned SHA-256 digest. A Studio update may require a reviewed change to that pin. |
+| A screenshot fails with several Studio windows open | Disable automatic viewport recovery and select the intended Studio instance explicitly. |
+
+## Working with Studio windows
+
+**Open new Studio** in Settings opens a separate Studio start page. The window stays open after disconnect. Use **list_roblox_studios** to find its ID and specify that **studio_id** when targeting a window.
+
+For a single Studio window, **Show minimized Studio for screen captures** lets the bridge temporarily restore it during capture. This optional setting can interrupt focus. The bridge waits about 850 ms before capture and minimizes the window again after the response, with a 30-second watchdog. A rendered frame is not guaranteed.
+
+## Architecture and test coverage
+
+Muse → Cloudflare Quick Tunnel → Rust gateway on loopback → StudioMCP → Roblox Studio
+
+The Tauri desktop app manages the connection. [bridge-core](crates/bridge-core) handles MCP, credentials and child processes. The [frontend](src) provides the bilingual interface. [legacy-electron](legacy-electron) is historical code with known dependency advisories, excluded from the native build.
+
+Windows testing covered MCP initialization, tool discovery and **list_roblox_studios** over HTTPS. The owner reported 50 discovered tools and successful screenshots. Individual tools, clean Windows 10/11 installations and multi-hour sessions still need verification. Intermittent Muse connectivity remains under investigation.
+
+[Windows test results](docs/VERIFICATION_WINDOWS_M4.md) · [Connection history](docs/HANDOFF.md) · [Acceptance checklist](docs/ACCEPTANCE.md) · [Release readiness](docs/RELEASE_READINESS.md)
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) and the [changelog](CHANGELOG.md). Run these checks after installing the build dependencies.
+
+~~~powershell
 npm test
 cargo fmt --all -- --check
 cargo clippy --locked -p bridge-core --all-targets -- -D warnings
 cargo test --locked -p bridge-core
-cargo build --locked --release -p roblox-muse-bridge
-npm run bundle:windows -- --bundles nsis,msi
-```
+~~~
 
-Use CARGO_TARGET_DIR to choose a build directory. The Rust toolchain is pinned in rust-toolchain.toml. The static frontend has no npm runtime dependencies. See [Windows verification](docs/VERIFICATION_WINDOWS_M4.md), [acceptance checklist](docs/ACCEPTANCE.md) and [release readiness](docs/RELEASE_READINESS.md).
-
-## Repository
-
-- crates/bridge-core — native MCP gateway, process ownership, credentials, protocol and dependency verification.
-- src-tauri — Windows desktop shell and connection lifecycle.
-- src — bilingual frontend.
-- scripts — build and development checks.
-- legacy-electron — historical reference only, excluded from the native release. Its development dependencies have known advisories.
-
-Project-authored code is licensed under [MIT](LICENSE). See [third-party notices](THIRD_PARTY_NOTICES.txt) and [component licensing](docs/THIRD_PARTY.md). This project is independent of Roblox, Muse and Cloudflare.
+Project code is licensed under [MIT](LICENSE). See [third-party notices](THIRD_PARTY_NOTICES.txt) and [component licenses](docs/THIRD_PARTY.md). This independent project is unaffiliated with Roblox, Muse and Cloudflare.
