@@ -1,0 +1,19 @@
+{
+  "version": "0.3.0-2",
+  "bundle": {
+    "active": true,
+    "targets": ["nsis", "msi"],
+    "useLocalToolsDir": true,
+    "license": "MIT",
+    "licenseFile": "../LICENSE",
+    "resources": {
+      "../LICENSE": "LICENSE",
+      "../THIRD_PARTY_NOTICES.txt": "THIRD_PARTY_NOTICES.txt",
+      "../docs/THIRD_PARTY.md": "docs/THIRD_PARTY.md"
+    },
+    "windows": {
+      "webviewInstallMode": { "type": "downloadBootstrapper", "silent": true },
+      "nsis": { "installMode": "currentUser", "languages": ["English", "Indonesian"], "displayLanguageSelector": true }
+    }
+  }
+}

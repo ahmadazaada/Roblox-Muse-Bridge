@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Roblox Muse Bridge</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img class="mark" src="bridge-icon.png" alt="">
+      <span>Muse Bridge</span>
+    </div>
+    <div class="toolbar">
+      <button id="settings" class="small" type="button">Pengaturan</button>
+      <button id="language" class="small" type="button" aria-label="Change language">EN</button>
+    </div>
+  </header>
+  <main>
+    <section class="intro" aria-labelledby="status">
+      <div>
+        <p class="mode" id="mode">MCP lokal · Akses penuh</p>
+        <h1 id="status" role="status" aria-live="polite">Terputus</h1>
+      </div>
+      <button type="button" id="action" class="primary">Hubungkan</button>
+    </section>
+    <div class="progress" aria-live="polite">
+      <p id="message"></p>
+      <span id="elapsed" hidden aria-hidden="true"></span>
+    </div>
+    <ol id="route" aria-label="Jalur koneksi">
+      <li>Roblox Studio<span id="studio-state"></span></li>
+      <li>Quick Tunnel<span id="tunnel-state"></span></li>
+      <li>Muse Web<span id="muse-state"></span></li>
+    </ol>
+    <section class="connection" aria-labelledby="endpoint-label">
+      <label for="endpoint" id="endpoint-label">Alamat MCP lokal</label>
+      <div class="address"><input id="endpoint" readonly disabled spellcheck="false"><button id="copy-address" type="button" disabled>Salin alamat</button></div>
+      <div class="access">
+        <p id="hint"></p>
+        <button id="copy" type="button" disabled>Salin token</button>
+      </div>
+      <div class="access reconnect-row">
+        <p id="reconnect-note"></p>
+        <button id="reconnect" type="button" disabled>Salin prompt untuk Muse</button>
+      </div>
+      <p id="reconnect-status" role="status"></p>
+    </section>
+    <details id="auth">
+      <summary id="auth-title">Pengaturan autentikasi</summary>
+      <fieldset id="auth-controls">
+        <label for="persistent" id="auth-label">Mode token</label>
+        <select id="persistent"><option value="auto">Otomatis · satu sesi</option><option value="saved">Manual · persisten</option></select>
+        <input id="secret" type="password" autocomplete="off" spellcheck="false" maxlength="64" aria-label="Token" hidden>
+        <div class="auth-buttons">
+          <button id="generate">Buat</button><button id="edit">Edit</button><button id="show">Tampilkan</button><button id="rotate">Rotasi</button><button id="delete">Hapus</button>
+        </div>
+        <p id="auth-status" role="status"></p>
+      </fieldset>
+    </details>
+    <details id="preferences">
+      <summary id="details">Pengaturan dan diagnostik</summary>
+      <div class="access">
+        <p id="studio-guide"></p>
+        <button id="new-studio" type="button">Buka Studio baru</button>
+      </div>
+      <p id="studio-launch" role="status"></p>
+      <dl>
+        <div><dt><label for="auto-restore" id="restore-label">Tampilkan Studio saat mengambil gambar</label></dt><dd><input type="checkbox" id="auto-restore"></dd></div>
+        <div><dt><label for="local" id="local-label">Hanya lokal</label></dt><dd><input type="checkbox" id="local"></dd></div>
+        <div><dt><label for="theme" id="theme-label">Tema</label></dt><dd><select id="theme"><option id="system" value="system">Sistem</option><option id="dark" value="dark">Gelap</option><option id="light" value="light">Terang</option></select></dd></div>
+        <div><dt id="tools">Alat ditemukan</dt><dd id="count">—</dd></div>
+        <div><dt id="allowed">Alat diizinkan</dt><dd id="allowed-value">list_roblox_studios</dd></div>
+        <div><dt id="tunnel">Akses publik</dt><dd id="off">Nonaktif</dd></div>
+        <div><dt id="error">Kode status</dt><dd id="code">—</dd></div>
+      </dl>
+    </details>
+  </main>
+  <script type="module" src="main.js"></script>
+</body>
+</html>

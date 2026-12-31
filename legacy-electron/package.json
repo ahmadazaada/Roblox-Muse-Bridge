@@ -1,0 +1,56 @@
+{
+  "name": "roblox-muse-bridge",
+  "version": "0.2.0",
+  "description": "Simple Windows desktop launcher for Roblox MCP via Supergateway and Cloudflare Tunnel",
+  "main": "main.js",
+  "scripts": {
+    "start": "node scripts/build-helper.js && electron .",
+    "test": "node --test tests/*.test.js",
+    "dist": "node scripts/build-helper.js && electron-builder --win portable --x64"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.robloxmusebridge.app",
+    "productName": "Roblox Muse Bridge",
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "Roblox-Muse-Bridge-${version}-x64.exe"
+    },
+    "asar": false,
+    "files": [
+      "main.js",
+      "preload.js",
+      "index.html",
+      "renderer.js",
+      "styles.css",
+      "lib/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "native/JobRunner.exe",
+        "to": "JobRunner.exe"
+      },
+      {
+        "from": "resources",
+        "to": "tools",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ]
+  },
+  "dependencies": {
+    "supergateway": "4.5.0"
+  }
+}

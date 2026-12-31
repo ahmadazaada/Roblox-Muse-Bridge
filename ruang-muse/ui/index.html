@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ruang Muse</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+  <script src="hq.js" defer></script>
+  <script src="studio.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Ruang Muse</div>
+    <nav aria-label="Halaman">
+      <button data-view="room" aria-current="page">Diskusi</button>
+      <button data-view="hq">HQ Muse</button>
+      <button data-view="hub">MCP Hub</button>
+      <button data-view="monitor">Monitor</button>
+      <button data-view="library">Pustaka</button>
+      <button data-view="history">Riwayat</button>
+      <button data-view="phone">Telegram</button>
+      <button data-view="network">Jaringan</button>
+      <button data-view="studio">Studio</button>
+    </nav>
+    <time id="clock">--:-- WIB</time>
+  </header>
+  <div id="profileBar" hidden>
+    <div class="profileControls">
+      <button id="returnPanel">← Panel</button>
+      <div id="profileSwitcher" role="group" aria-label="Pilih akun"></div>
+      <button id="checkProfile">Periksa chat</button>
+      <button id="closeProfile">Tutup sesi</button>
+    </div>
+    <p id="profileNotice" role="status"></p>
+  </div>
+  <main>
+    <div id="notice" role="status" hidden></div>
+    <aside id="approval" hidden>
+      <h2>Permintaan MCP untuk mengirim ke Muse</h2>
+      <p id="approvalText"></p>
+      <div class="actions"><button id="reject">Tolak</button><button class="primary" id="accept">Izinkan sekali</button></div>
+    </aside>
+    <section id="hq" hidden>
+      <div class="line">
+        <h1>HQ Muse</h1>
+        <label>Ruang <select id="hqRoom"></select></label>
+        <button id="newRoom">Ruang baru</button>
+        <button id="renameRoom">Ubah nama</button>
+        <button id="removeRoom">Hapus ruang kosong</button>
+      </div>
+      <div class="hqLayout">
+        <div>
+          <canvas id="office" width="640" height="300" aria-label="Peta ruang kerja lima akun"></canvas>
+          <div class="line"><h2>Tim</h2><label>Wakil <select id="deputy"></select></label></div>
+          <div id="team"></div>
+          <div id="hqLive">
+            <label for="liveTopic">Topik diskusi langsung</label>
+            <textarea id="liveTopic" rows="3" maxlength="2000" placeholder="Tulis topik untuk akun yang siap"></textarea>
+            <p id="liveHint"></p>
+            <div class="actions"><button id="liveStart" class="primary" disabled>Mulai diskusi Muse</button><button id="liveStop" hidden>Hentikan</button></div>
+            <p id="liveStatus" role="status"></p>
+          </div>
+          <p>Wakil menjadi akun terakhir saat merangkum diskusi dari HQ.</p>
+        </div>
+        <div>
+          <div class="options">
+            <select id="itemKind" aria-label="Jenis entri HQ">
+              <option value="chat">Percakapan</option><option value="task">Tugas</option>
+              <option value="poll">Jajak pendapat</option><option value="stock">Stok konten</option><option value="skill">Skill</option>
+            </select>
+            <select id="assignee" aria-label="Penanggung jawab"></select>
+            <select id="priority" aria-label="Prioritas" hidden><option value="normal">Normal</option><option value="high">Tinggi</option><option value="low">Rendah</option></select>
+          </div>
+          <label for="itemTitle" id="itemLabel">Pesan</label>
+          <textarea id="itemTitle" rows="2" maxlength="2000"></textarea>
+          <div id="itemExtra" hidden>
+            <label for="itemText" id="itemTextLabel">Catatan</label>
+            <textarea id="itemText" rows="3" maxlength="4000"></textarea>
+            <input type="file" id="skillFile" aria-label="Impor skill sebagai teks" accept=".txt,.md" hidden>
+          </div>
+          <div class="actions">
+            <button id="prepareTalk">Siapkan diskusi</button>
+            <button id="addItem" class="primary">Simpan</button>
+          </div>
+          <label for="boardSearch">Cari di ruang ini</label>
+          <input id="boardSearch" type="search" maxlength="120" placeholder="Judul, isi, atau penanggung jawab">
+          <div id="board"></div>
+        </div>
+      </div>
+    </section>
+    <section id="hub" hidden>
+      <h1>MCP Hub</h1>
+      <p>Server Streamable HTTP hanya untuk klien di komputer ini. Dua belas tool tersedia. Akses awal hanya baca.</p>
+      <div class="hubSettings">
+        <label><input type="checkbox" id="allowWrite"> Izinkan klien menambah pesan dan stok serta membuat dan memperbarui tugas</label>
+        <label><input type="checkbox" id="allowSend"> Terima permintaan pengiriman ke Muse dengan persetujuan per permintaan</label>
+      </div>
+      <div class="actions">
+        <button id="startHub" class="primary">Aktifkan MCP</button>
+        <button id="stopHub" class="danger" hidden>Hentikan MCP</button>
+      </div>
+      <div id="hubDetails" hidden>
+        <label for="endpoint">Endpoint lokal</label><input id="endpoint" readonly>
+        <label for="hubKey">Bearer token</label>
+        <div class="line"><input id="hubKey" type="password" readonly autocomplete="off"><button id="revealKey">Tampilkan 30 detik</button></div>
+        <div class="actions"><button id="rotateKey">Ganti token</button><button id="clearActivity">Bersihkan aktivitas</button></div>
+        <h2>Aktivitas MCP</h2><ol id="activity"></ol>
+      </div>
+      <h2>Tool</h2>
+      <p><code>list_accounts</code> · <code>ask_account</code> · <code>relay_between_accounts</code></p>
+      <p><code>hq_list_rooms</code> · <code>hq_update_task</code> · <code>hq_read_chat</code> · <code>hq_post_chat</code> · <code>hq_list_tasks</code> · <code>hq_add_task</code></p>
+      <p><code>stock_list</code> · <code>stock_add</code> · <code>skills_list</code></p>
+    </section>
+    <section id="room">
+      <aside>
+        <h2>Akun Muse</h2>
+        <p id="roleHint">Pilih 2–5 akun. Akun terakhir menjadi moderator.</p>
+        <div id="slots"></div>
+        <p class="hint">Buka akun, login, lalu pilih Periksa chat. Kembali ke panel untuk mengirim prompt.</p>
+      </aside>
+      <article>
+        <div class="line"><h1>Rencana</h1><span id="steps"></span></div>
+        <div class="options">
+          <label for="workflow">Jenis</label>
+          <select id="workflow"><option value="discussion">Diskusi</option><option value="relay">Estafet</option><option value="broadcast">Broadcast</option><option value="queue">Antrean</option></select>
+          <label for="delay">Jeda</label><input type="number" id="delay" min="0" max="60" value="0"><span>detik</span>
+        </div>
+        <div id="quotaOptions" class="options" hidden>
+          <label><input id="byQuota" type="checkbox"> Dahulukan kuota terlonggar</label>
+          <label for="limit">Batas pemakaian</label><input id="limit" type="number" min="1" max="100" value="95"><span>%</span>
+        </div>
+        <label id="moderatorLabel">Moderator <select id="moderator"></select></label>
+        <label id="topicLabel" for="topic">Topik</label>
+        <textarea id="topic" maxlength="2000" rows="4" placeholder="Apa yang ingin dibahas?"></textarea>
+        <details id="templates">
+          <summary>Preset dan konteks</summary>
+          <textarea id="preset" maxlength="1200" rows="3" placeholder="Gaya jawaban, karakter atau aturan tambahan"></textarea>
+          <div class="options">
+            <select id="presets" aria-label="Preset tersimpan"></select>
+            <button id="applyPreset">Pakai</button>
+            <button id="savePreset">Simpan preset</button>
+            <button id="dropPreset">Hapus</button>
+          </div>
+        </details>
+        <div class="options">
+          <label id="debateLabel"><input id="debate" type="checkbox" checked> Tanggapan silang</label>
+          <label><input id="daily" type="checkbox"> Setiap hari</label>
+          <input id="time" aria-label="Jam diskusi WIB" type="time" value="08:00"><span>WIB</span>
+        </div>
+        <div class="line mode">
+          <label for="mode">Mode</label>
+          <select id="mode"><option value="demo">Simulasi lokal</option><option value="live">Kirim ke Muse</option></select>
+        </div>
+        <p id="note">Latihan tanpa mengirim pesan ke akun Muse.</p>
+        <button id="detach" hidden>Lepas dari HQ</button>
+        <div class="actions">
+          <button id="save">Simpan rencana</button>
+          <button id="start" class="primary">Mulai simulasi</button>
+          <button id="stop" class="danger" hidden>Hentikan</button>
+        </div>
+        <div class="result">
+          <div class="line"><h2>Hasil terakhir</h2><span id="status" role="status"></span></div>
+          <div id="latest"></div>
+        </div>
+      </article>
+    </section>
+    <section id="monitor" hidden>
+      <h1>Monitor akun</h1>
+      <p>Buka panel Usage di akun Muse lalu pilih Baca. Anda juga bisa memasukkan persentase terpakai secara manual. Antrean berbasis kuota melewati akun tanpa data atau yang mencapai batas.</p>
+      <div id="usageRows"></div>
+      <h2>Aktivitas terakhir</h2>
+      <p>Jumlah giliran yang selesai dalam 12 pekerjaan terakhir.</p>
+      <div id="stats"></div>
+    </section>
+    <section id="library" hidden>
+      <h1>Ruang kerja</h1>
+      <h2>Space Muse</h2>
+      <p>Simpan tautan Muse tanpa parameter. Pilih akun yang sudah dibuka untuk berpindah ke Space.</p>
+      <div class="actions"><input id="spaceUrl" type="url" aria-label="Tautan Space" placeholder="https://muse.ai/…"><button id="saveSpace">Simpan tautan</button></div>
+      <div id="spaceList"></div>
+      <h2>Cadangan lokal</h2>
+      <p>Simpan satu salinan terenkripsi berisi rencana, preset, nama akun dan tautan. Pemulihan mengganti data tersebut dan menjeda jadwal. Token bot, riwayat dan sesi browser tidak ikut.</p>
+      <div class="actions"><button id="backup">Buat cadangan</button><button id="restore">Pulihkan</button></div>
+    </section>
+    <section id="studio" hidden>
+      <h1>Studio konten</h1>
+      <details open>
+        <summary>Tren Indonesia</summary>
+        <div class="options"><button id="fetchTrends">Muat Google Trends</button><input id="trendFilter" type="search" placeholder="Cari topik" aria-label="Filter topik"></div>
+        <div id="trends"></div>
+      </details>
+      <details>
+        <summary>Video lokal</summary>
+        <p>Pilih video, tentukan rentang dan rasio, lalu simpan hasil WebM. Proses berlangsung sesuai durasi video.</p>
+        <input id="clips" type="file" accept="video/*" multiple aria-label="Pilih video">
+        <div id="clipList"></div>
+        <video id="preview" controls playsinline hidden></video>
+        <div class="options">
+          <label>Rasio <select id="ratio"><option value="original">Asli</option><option value="16:9">16:9</option><option value="9:16">9:16</option><option value="1:1">1:1</option></select></label>
+          <label><input id="mute" type="checkbox">Tanpa suara</label>
+          <button id="renderVideo">Ekspor WebM</button>
+          <button id="cancelVideo" hidden>Batalkan</button>
+        </div>
+        <p id="videoStatus" role="status"></p>
+        <a id="saveVideo" download="ruang-muse.webm" hidden>Simpan hasil video</a>
+      </details>
+      <details>
+        <summary>Draf sosial</summary>
+        <label for="socialTitle">Judul</label><input id="socialTitle" maxlength="140">
+        <label for="caption">Caption dan tagar</label><textarea id="caption" rows="5" maxlength="3500"></textarea>
+        <div class="actions">
+          <button id="draftPrompt">Siapkan prompt caption</button>
+          <button id="useReply">Ambil jawaban Muse terakhir</button>
+          <button id="saveSocial">Simpan ke stok HQ</button>
+        </div>
+        <p>Tinjau dan salin draf untuk diterbitkan di platform pilihan Anda.</p>
+      </details>
+    </section>
+    <section id="network" hidden>
+      <h1>Jaringan akun</h1>
+      <p>Koneksi bawaan mengikuti Windows, termasuk VPN yang sudah aktif.</p>
+      <div class="line"><h2>Adaptor VPN terdeteksi</h2><button id="scanNetwork">Periksa</button></div>
+      <p id="interfaces" role="status">Pilih Periksa untuk membaca adaptor aktif.</p>
+      <h2>Proxy per akun</h2>
+      <p>Masukkan alamat HTTP atau SOCKS5 tanpa kredensial. Kosongkan untuk kembali ke koneksi Windows. Tutup sesi sebelum mengubah konfigurasi, lalu buka kembali.</p>
+      <div id="proxyRows"></div>
+    </section>
+    <section id="history" hidden><h1>Riwayat</h1><div id="records"></div></section>
+    <section id="phone" hidden>
+      <h1>Kontrol dari HP</h1>
+      <p>Gunakan bot pribadi dari @BotFather. Masukkan ID numerik akun Telegram Anda. Buka chat pribadi bot dan kirim /start setelah status bot aktif.</p>
+      <div class="settings">
+        <label for="token">Token bot</label><input id="token" type="password" autocomplete="off" spellcheck="false">
+        <label for="owner">ID pengguna Telegram</label><input id="owner" inputmode="numeric" autocomplete="off">
+        <button id="connect" class="primary">Hubungkan bot</button>
+        <button id="disconnect" hidden>Putuskan bot</button>
+        <p id="botStatus" role="status"></p>
+      </div>
+      <h2>Perintah chat pribadi</h2>
+      <dl><dt>/status</dt><dd>Lihat rencana tersimpan</dd><dt>/jalan topik</dt><dd>Mulai diskusi dengan topik baru</dd><dt>/jadwal 08:00</dt><dd>Aktifkan jadwal harian WIB</dd><dt>/hasil</dt><dd>Ambil jawaban terakhir</dd><dt>/stop</dt><dd>Hentikan diskusi dan jeda jadwal</dd></dl>
+    </section>
+  </main>
+  <footer id="footer">Jadwal dan bot berjalan selama aplikasi terbuka.</footer>
+</body>
+</html>
