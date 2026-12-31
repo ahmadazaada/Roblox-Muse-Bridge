@@ -487,16 +487,14 @@ impl Service {
                 }
                 match rx.await {
                     Ok(Ok(mut value)) => {
-                        if value["isError"] == true {
-                            if let Some(content) = value["content"].as_array_mut() {
-                                if let Some(text) = content
-                                    .iter()
-                                    .filter_map(|item| item["text"].as_str())
-                                    .find_map(|message| tool_error(&msg["params"]["name"], message))
-                                {
-                                    *content = vec![json!({"type":"text","text":text})];
-                                }
-                            }
+                        if value["isError"] == true
+                            && let Some(content) = value["content"].as_array_mut()
+                            && let Some(text) = content
+                                .iter()
+                                .filter_map(|item| item["text"].as_str())
+                                .find_map(|message| tool_error(&msg["params"]["name"], message))
+                        {
+                            *content = vec![json!({"type":"text","text":text})];
                         }
                         value
                     }

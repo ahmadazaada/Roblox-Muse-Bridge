@@ -1,5 +1,5 @@
 use super::*;
-use std::{os::windows::ffi::OsStringExt, ptr::null_mut, thread};
+use std::{os::windows::ffi::OsStringExt, thread};
 use windows_sys::Win32::{
     Foundation::{CloseHandle, HWND, LPARAM},
     System::Threading::{
@@ -40,7 +40,7 @@ unsafe extern "system" fn find(hwnd: HWND, data: LPARAM) -> i32 {
     let search = unsafe { &mut *(data as *mut Search<'_>) };
     unsafe {
         if IsWindowVisible(hwnd) == 0
-            || GetWindow(hwnd, GW_OWNER) != null_mut()
+            || !GetWindow(hwnd, GW_OWNER).is_null()
             || GetWindowLongW(hwnd, GWL_STYLE) as u32 & WS_MINIMIZEBOX == 0
         {
             return 1;
@@ -161,10 +161,10 @@ fn restores_only_minimized_window_and_releases_after_capture() {
             0,
             160,
             100,
-            null_mut(),
-            null_mut(),
-            null_mut(),
-            null_mut(),
+            std::ptr::null_mut(),
+            std::ptr::null_mut(),
+            std::ptr::null_mut(),
+            std::ptr::null_mut(),
         )
     };
     assert!(!hwnd.is_null());
